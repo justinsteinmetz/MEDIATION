@@ -137,10 +137,15 @@ function start(){
 }
 function who(){return i%2?["B","A"]:["A","B"];}
 var solo=false;
-function judge(x){if(solo)return '<div class="judge"><p class="lab">Check yourself</p><ol><li>Did you answer every part?</li><li>Anything they didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Say your whole answer before you tap Check.</b></p></div>';return '<div class="judge"><p class="lab">Partner '+x+': read this, then look away</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Partner '+(x==="A"?"B":"A")+': hold the screen, read the question aloud, then answer. Verdict before Check.</b></p></div>';}
+function judge(){if(solo)return '<div class="judge"><p class="lab">Check yourself</p><ol><li>Did you answer every part?</li><li>Anything they didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Say your whole answer before you tap Check.</b></p></div>';return '<div class="judge"><p><b>Read the question aloud, then answer. Hear the verdict before you tap Check.</b></p></div>';}
 function ask(){
-  var c=deck[i],p=who();
-  show('<p class="meta">'+(i+1)+' of '+deck.length+(solo?'':' · Partner '+p[0]+' holds and answers, Partner '+p[1]+' listens')+'</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
+  if(solo)return askcard();
+  var p=who();
+  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Partner '+p[0]+' answers, Partner '+p[1]+' listens</p><div class="card"><p class="q">Partner '+p[1]+': read this, then look away.</p><p>Listen to the question and the answer, then give your verdict:</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol></div>',"Partner "+p[0]+": show the card",askcard);
+}
+function askcard(){
+  var c=deck[i];
+  show('<p class="meta">'+(i+1)+' of '+deck.length+(solo?'':' · Partner '+who()[0]+' only')+'</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(),"Check",check);
 }
 function check(){
   var c=deck[i],last=i===deck.length-1;
