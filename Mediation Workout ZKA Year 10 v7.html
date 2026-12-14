@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick what matters: mediation, German to English</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1f3a8a;color:#17203d;font:22px/1.45 "Avenir Next",Avenir,"Segoe UI",Helvetica,sans-serif}
+main{max-width:820px;margin:18px auto;padding:30px 30px 34px;background:#fff;border-radius:6px}
+@media(max-width:760px){main{margin:12px;padding:22px 20px 26px}}
+h1{font:italic 700 40px/1.1 Georgia,serif;color:#1f3a8a;margin:0 0 8px}
+h1:after{content:"";display:block;width:72px;height:7px;background:#ef5b45;margin-top:12px}
+.meta{font-size:18px;font-weight:600;color:#b93420;margin:16px 0 14px}
+.card{margin:0 0 26px}
+.q{font-weight:700;font-size:28px;line-height:1.3;margin:0 0 18px}
+.de{font:26px/1.6 Georgia,serif;margin:0;padding:20px 22px;background:#eaf0fd;border-left:6px solid #1f3a8a}
+.card .de+.lab{margin-top:22px}
+.lab{font-weight:700;color:#1f3a8a;margin:0 0 4px}
+.card .lab+p{margin:0 0 18px}
+ol{margin:0;padding-left:22px}li{margin:5px 0}li::marker{color:#ef5b45;font-weight:700}
+.judge{margin:0 0 26px;font-size:20px;padding:16px 20px;border:2px solid #ef5b45;border-radius:6px}
+.judge p:last-child{margin:8px 0 0}
+button{width:100%;background:#1f3a8a;color:#fff;border:0;border-radius:6px;padding:16px;font:700 20px "Avenir Next",Avenir,"Segoe UI",Helvetica,sans-serif;cursor:pointer}
+button:active{background:#ef5b45}
+button:focus-visible{outline:3px solid #ef5b45;outline-offset:3px}
+
+/* fit iPad */
+body{font-size:19px;background:#fff}
+main{max-width:1100px;margin:0 auto;padding:14px 22px 16px;border-radius:0;border-top:10px solid #1f3a8a}
+h1{font-size:28px}h1:after{height:5px;margin-top:6px}
+.meta{font-size:16px;margin:10px 0 8px}
+.q{font-size:24px;margin:0 0 12px}
+.de{font-size:22px;line-height:1.5;padding:14px 18px}
+.card{margin:0 0 14px}
+.judge{font-size:18px;margin:0 0 14px;padding:12px 16px}
+.card .lab+p{margin:0 0 12px}
+li{margin:3px 0}
+button{padding:13px}
+@media(orientation:landscape){
+#stage{display:grid;grid-template-columns:1.35fr 1fr;column-gap:22px;align-items:start}
+#stage>*{grid-column:1/-1}
+#stage>.card.ask{grid-column:1}
+#stage>.judge{grid-column:2;align-self:end}
+.card.answer{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;grid-template-rows:repeat(5,auto) 1fr}
+.card.answer>*{grid-column:2}
+.card.answer>.q{grid-column:1/-1}
+.card.answer>.de{grid-column:1;grid-row:2/7;align-self:start}
+.card.answer>.de+.lab{margin-top:0}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Pick what matters</h1>
+<div id="stage" aria-live="polite"></div>
+</main>
+<script>
+var CARDS=[
+{q:"Your English friend asks: when can I go to the library, and what does a card cost?",
+de:"Die Stadtbibliothek hat ab Januar neue Öffnungszeiten: Montag bis Freitag von 10 bis 18 Uhr, samstags von 10 bis 14 Uhr. Der Ausweis kostet für Schüler 5 Euro im Jahr. Im Café im Erdgeschoss gibt es günstigen Kaffee. Sonntags bleibt die Bibliothek geschlossen.",
+a:"From January it's open Monday to Friday, 10 to 6, and Saturday, 10 to 2. It's closed on Sundays. A pupil card costs 5 euros a year.",
+out:"The cheap coffee in the café."},
+{q:"Your English cousin, visiting your class for a week, asks: do I have to come in on Friday?",
+de:"Am Freitag fällt der Unterricht aus, weil die Lehrer an einer Fortbildung teilnehmen. Die Schüler müssen nicht in die Schule kommen. Wer möchte, kann in der Bibliothek lernen.",
+a:"No, there are no lessons on Friday. You can study in the library if you want to.",
+out:"The teachers' training course."},
+{q:"A British friend asks: what is the club looking for, and when is training?",
+de:"Unser Verein sucht neue Trainer für die Jugendmannschaften. Wir trainieren dienstags und donnerstags ab 17 Uhr. Erfahrung ist nicht nötig, aber Spaß an der Arbeit mit Kindern. Leider haben wir in den letzten Jahren zu wenige Freiwillige gefunden, was wirklich schade ist.",
+a:"They need new coaches for the youth teams. Training is on Tuesdays and Thursdays from 5. You don't need experience, but you should enjoy working with children.",
+out:"The complaint about not finding enough volunteers."},
+{q:"Your Scottish exchange partner asks: can we go swimming on Monday? And how much is it?",
+de:"Das Hallenbad am Park ist montags wegen Reinigungsarbeiten geschlossen. Von Dienstag bis Sonntag ist es von 9 bis 20 Uhr geöffnet. Jugendliche unter 18 Jahren zahlen 3 Euro. Die neue Rutsche ist bei den Kindern sehr beliebt.",
+a:"Not on Monday, it's closed for cleaning. We could go any other day between 9 and 8. It's 3 euros if you're under 18.",
+out:"The popular new slide."},
+{q:"A British pupil joining your class asks: when do we meet for the trip, and what do I need to bring?",
+de:"Liebe Eltern, am Donnerstag fahren wir in den Zoo. Treffpunkt ist um 7.45 Uhr am Haupteingang der Schule. Bitte geben Sie Ihrem Kind ein Lunchpaket, eine Trinkflasche und eine Regenjacke mit. Wir freuen uns schon sehr auf den Ausflug. Die Rückkehr ist gegen 15 Uhr.",
+a:"We meet on Thursday at 7.45 at the main entrance of the school. Bring a packed lunch, a water bottle and a raincoat.",
+out:"The return time and the teachers' excitement."},
+{q:"You are waiting for the Dresden train with your Australian uncle. He asks: what was that announcement? Do we need to move?",
+de:"Achtung an Gleis 3: Der Zug nach Dresden fährt heute von Gleis 7 ab. Die Abfahrt verzögert sich um etwa 15 Minuten. Grund dafür ist eine Störung an einem Signal. Wir bitten um Entschuldigung.",
+a:"Yes, we need to go to platform 7. The train's about 15 minutes late.",
+out:"The apology. The signal fault too, unless he asks why."},
+{q:"Your vegan friend from London asks: is there anything I can eat at the school festival, and where?",
+de:"Beim Schulfest gibt es auf dem Hof Bratwurst und Kuchen. In der Aula verkauft die Klasse 10b Gemüsecurry und Obstsalat, beides vegan. Der Erlös geht an das Tierheim. Das Fest beginnt um 14 Uhr.",
+a:"Yes. Class 10b are selling vegetable curry and fruit salad in the school hall, and both are vegan.",
+out:"The sausages and cake, the animal shelter and the start time."},
+{q:"Your Irish friend asks: do we have to pay to get into the museum, and can I take my backpack in?",
+de:"Im Museum ist der Eintritt für alle unter 18 Jahren frei. Große Taschen und Rucksäcke müssen an der Garderobe abgegeben werden. Fotografieren ist ohne Blitz erlaubt. Der Museumsshop wurde letztes Jahr renoviert.",
+a:"It's free because we're under 18. You can't take your backpack in, you have to leave it at the cloakroom.",
+out:"Photography and the renovated shop."},
+{q:"A new Canadian classmate in your Year 10 class asks: can I use my phone at break?",
+de:"An unserer Schule bleiben Handys im Unterricht und in den Pausen ausgeschaltet in der Tasche. Erst ab Klasse 11 darf man sie in der Mittagspause im Aufenthaltsraum benutzen. Viele finden diese Regel zu streng.",
+a:"No, they stay switched off in your bag at break. That only changes from Year 11, and only at lunchtime.",
+out:"The opinion that the rule is too strict."},
+{q:"Your friend from Manchester is about to throw her empty bottle in the bin. Stop her and explain why.",
+de:"Auf viele Flaschen und Dosen gibt es in Deutschland Pfand. Bei Einwegflaschen und Dosen sind das 25 Cent. Man bekommt das Geld zurück, wenn man sie leer im Supermarkt abgibt. Viele Menschen finden das System sehr praktisch.",
+a:"Don't bin it! You paid a deposit when you bought it, 25 cents if it's a single-use bottle. Take it back to a supermarket and you get the money back.",
+out:"The opinion that the system is practical."},
+{q:"Your English friend is only free on Saturdays and wants to do a photography course. Can she, and what does she need?",
+de:"Die Volkshochschule bietet ab März zwei Fotokurse an. Der Kurs am Mittwochabend ist für Erwachsene. Der Samstagskurs von 10 bis 12 Uhr ist für Jugendliche ab 14 Jahren. Eine eigene Kamera ist nicht nötig, ein Handy reicht. Die Kursleiterin hat früher für eine Zeitung gearbeitet.",
+a:"Yes, if you're 14 or over. There's a Saturday course from 10 to 12, starting in March. You don't need a camera, your phone is enough.",
+out:"The Wednesday course and the teacher's newspaper job."},
+{q:"Your Australian grandma is coming to watch sports day. She asks: do I need to bring my own food?",
+de:"Beim Sportfest am Freitag gibt es für alle Schüler kostenlos Wasser und Obst. Gäste können am Stand des Elternbeirats Brötchen und Kuchen kaufen. Die Schüler sollen Sonnencreme und eine Kopfbedeckung mitbringen. Die Siegerehrung ist um 13 Uhr.",
+a:"No, you can buy rolls and cake at the parents' stall. The free water and fruit are only for pupils.",
+out:"The sun cream, the hats and the prize-giving."},
+{q:"Your American friend asks: what's an AG, and can I join one?",
+de:"Nach dem Unterricht gibt es an unserer Schule viele AGs, zum Beispiel Theater, Schach und Robotik. Die Teilnahme ist freiwillig und kostenlos. Anmelden kann man sich bis Ende September im Sekretariat. Letztes Jahr hat die Robotik-AG einen Preis gewonnen.",
+a:"It's an after-school club, like drama, chess or robotics. Yes, you can join. It's free, but sign up at the school office by the end of September.",
+out:"The robotics prize."},
+{q:"At a tram stop in May, a tourist asks: I need the main station. What does this notice say?",
+de:"Wegen Bauarbeiten fährt die Straßenbahnlinie 4 vom 3. bis 14. Mai nicht zum Hauptbahnhof. Bitte nutzen Sie den Ersatzbus ab der Haltestelle vor der Post. Fahrkarten bleiben gültig. Wir danken für Ihr Verständnis.",
+a:"Tram 4 isn't going to the station from 3 to 14 May. Take the replacement bus from the stop outside the post office. Your ticket is still valid.",
+out:"The thank you. The building work isn't needed either."},
+{q:"Your British exchange partner has a nut allergy. She asks: what can I eat in the canteen today?",
+de:"Heute gibt es in der Mensa Gemüselasagne oder Hähnchen mit Reis. Die Lasagne enthält Nüsse. Zum Nachtisch gibt es Schokoladenpudding ohne Nüsse. Ab nächster Woche kostet das Mittagessen 4,50 Euro.",
+a:"Not the vegetable lasagne, it has nuts in it. The pudding is nut-free. It doesn't say about the chicken and rice, so ask before you have it.",
+out:"The new price."},
+{q:"Your English friend has lost his jacket at your school. He asks: what should I do?",
+de:"Fundsachen werden beim Hausmeister im Erdgeschoss gesammelt. Er ist in der ersten großen Pause und nach der sechsten Stunde erreichbar. Was bis zu den Ferien nicht abgeholt wird, geht an eine Hilfsorganisation. Bitte beschriftet eure Sachen.",
+a:"Ask the caretaker on the ground floor, at first break or after sixth period. Go before the holidays, or it'll be given to charity.",
+out:"The request to label your things."}
+];
+var deck=[],i=0,stage=document.getElementById("stage");
+function show(html,label,then){
+  stage.innerHTML=html+'<button type="button">'+label+'</button>';
+  stage.querySelector("button").onclick=then;
+  window.scrollTo(0,0);
+}
+function start(){
+  deck=CARDS.slice();
+  for(var n=deck.length-1;n>0;n--){var j=Math.floor(Math.random()*(n+1)),t=deck[n];deck[n]=deck[j];deck[j]=t;}
+  i=0;ask();
+}
+function who(){return i%2?["B","A"]:["A","B"];}
+function judge(x){return '<div class="judge"><p class="lab">Partner '+x+', listen for</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Give your verdict before anyone taps Check.</b></p></div>';}
+function ask(){
+  var c=deck[i],p=who();
+  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Partner '+p[0]+' answers, Partner '+p[1]+' judges</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
+}
+function check(){
+  var c=deck[i],last=i===deck.length-1;
+  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Now compare</p><div class="card answer"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p><p class="lab">One good answer</p><p>'+c.a+'</p><p class="lab">Leave out</p><p>'+c.out+'</p></div>',last?"Finish":"Next: swap roles",function(){if(last){end();}else{i++;ask();}});
+}
+function end(){
+  show('<div class="card"><p class="q">Last question</p><p>What was the hardest thing to leave out, and why?</p></div>',"Play again",start);
+}
+show('<div class="card"><ol><li>Answer the question.</li><li>Use your own words. Don\'t translate word for word.</li><li>Don\'t add your opinion.</li></ol><p>Say your answer aloud, in English. Your partner judges it before you tap Check.</p></div>',"Start",start);
+</script>
+</body>
+</html>
