@@ -79,7 +79,7 @@ out:"The popular new slide."},
 de:"Liebe Eltern, am Donnerstag fahren wir in den Zoo. Treffpunkt ist um 7.45 Uhr am Haupteingang der Schule. Bitte geben Sie Ihrem Kind ein Lunchpaket, eine Trinkflasche und eine Regenjacke mit. Wir freuen uns schon sehr auf den Ausflug. Die Rückkehr ist gegen 15 Uhr.",
 a:"We meet on Thursday at 7.45 at the main entrance of the school. Bring a packed lunch, a water bottle and a raincoat.",
 out:"The return time and the teachers' excitement."},
-{q:"You are waiting for the Dresden train with your Australian uncle. He asks: what was that announcement? Do we need to move?",
+{q:"You are on platform 3, waiting for the Dresden train with your Australian uncle. He asks: what was that announcement? Do we need to move?",
 de:"Achtung an Gleis 3: Der Zug nach Dresden fährt heute von Gleis 7 ab. Die Abfahrt verzögert sich um etwa 15 Minuten. Grund dafür ist eine Störung an einem Signal. Wir bitten um Entschuldigung.",
 a:"Yes, we need to go to platform 7. The train's about 15 minutes late.",
 out:"The apology. The signal fault too, unless he asks why."},
@@ -93,11 +93,11 @@ a:"Not if we're under 18, then it's free. You can't take your backpack in, you h
 out:"Photography and the renovated shop."},
 {q:"A new Canadian classmate in your Year 10 class asks: can I use my phone at break?",
 de:"An unserer Schule bleiben Handys im Unterricht und in den Pausen ausgeschaltet in der Tasche. Erst ab Klasse 11 darf man sie in der Mittagspause im Aufenthaltsraum benutzen. Viele finden diese Regel zu streng.",
-a:"No, they stay switched off in your bag at break. That only changes from Year 11, and only at lunchtime.",
-out:"The opinion that the rule is too strict."},
+a:"No, phones stay switched off in your bag, at break too.",
+out:"The Year 11 lunchtime rule, because you're in Year 10. The opinion that the rule is too strict."},
 {q:"Your friend from Manchester is about to throw her empty bottle in the bin. Stop her and explain why.",
 de:"Auf viele Flaschen und Dosen gibt es in Deutschland Pfand. Bei Einwegflaschen und Dosen sind das 25 Cent. Man bekommt das Geld zurück, wenn man sie leer im Supermarkt abgibt. Viele Menschen finden das System sehr praktisch.",
-a:"Don't bin it! You paid a deposit when you bought it, 25 cents if it's a single-use bottle. Take it back to a supermarket and you get the money back.",
+a:"Don't bin it! There's probably a deposit on it, 25 cents if it's a single-use bottle. Take it back to a supermarket and you get the money back.",
 out:"The opinion that the system is practical."},
 {q:"Your English friend is only free on Saturdays and wants to do a photography course. Can she, and what does she need?",
 de:"Die Volkshochschule bietet ab März zwei Fotokurse an. Der Kurs am Mittwochabend ist für Erwachsene. Der Samstagskurs von 10 bis 12 Uhr ist für Jugendliche ab 14 Jahren. Eine eigene Kamera ist nicht nötig, ein Handy reicht. Die Kursleiterin hat früher für eine Zeitung gearbeitet.",
@@ -117,7 +117,7 @@ a:"Tram 4 isn't going to the station from 3 to 14 May. Take the replacement bus 
 out:"The thank you. The building work isn't needed either."},
 {q:"Your British exchange partner has a nut allergy. She asks: what can I eat in the canteen today?",
 de:"Heute gibt es in der Mensa Gemüselasagne oder Hähnchen mit Reis. Die Lasagne enthält Nüsse. Zum Nachtisch gibt es Schokoladenpudding ohne Nüsse. Ab nächster Woche kostet das Mittagessen 4,50 Euro.",
-a:"Not the vegetable lasagne, it has nuts in it. The pudding is nut-free. It doesn't say about the chicken and rice, so ask before you have it.",
+a:"Not the vegetable lasagne, it has nuts in it. The chocolate pudding is made without nuts, but tell the staff about your allergy. It doesn't say about the chicken and rice, so ask before you have it.",
 out:"The new price."},
 {q:"Your English friend has lost his jacket at your school. He asks: what should I do?",
 de:"Fundsachen werden beim Hausmeister im Erdgeschoss gesammelt. Er ist in der ersten großen Pause und nach der sechsten Stunde erreichbar. Was bis zu den Ferien nicht abgeholt wird, geht an eine Hilfsorganisation. Bitte beschriftet eure Sachen.",
@@ -137,10 +137,10 @@ function start(){
 }
 function who(){return i%2?["B","A"]:["A","B"];}
 var solo=false;
-function judge(x){if(solo)return '<div class="judge"><p class="lab">Check yourself</p><ol><li>Did you answer every part?</li><li>Anything they didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Say your whole answer before you tap Check.</b></p></div>';return '<div class="judge"><p class="lab">Partner '+x+', listen for</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Give your verdict before anyone taps Check.</b></p></div>';}
+function judge(x){if(solo)return '<div class="judge"><p class="lab">Check yourself</p><ol><li>Did you answer every part?</li><li>Anything they didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Say your whole answer before you tap Check.</b></p></div>';return '<div class="judge"><p class="lab">Partner '+x+': read this, then look away</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Partner '+(x==="A"?"B":"A")+': hold the screen, read the question aloud, then answer. Verdict before Check.</b></p></div>';}
 function ask(){
   var c=deck[i],p=who();
-  show('<p class="meta">'+(i+1)+' of '+deck.length+(solo?'':' · Partner '+p[0]+' answers, Partner '+p[1]+' judges')+'</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
+  show('<p class="meta">'+(i+1)+' of '+deck.length+(solo?'':' · Partner '+p[0]+' holds and answers, Partner '+p[1]+' listens')+'</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
 }
 function check(){
   var c=deck[i],last=i===deck.length-1;
