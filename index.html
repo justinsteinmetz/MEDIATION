@@ -134,19 +134,25 @@ function start(){
   i=0;ask();
 }
 function who(){return i%2?["B","A"]:["A","B"];}
-function judge(x){return '<div class="judge"><p class="lab">Partner '+x+', listen for</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Give your verdict before anyone taps Check.</b></p></div>';}
+var solo=false;
+function judge(x){if(solo)return '<div class="judge"><p class="lab">Check yourself</p><ol><li>Did you answer every part?</li><li>Anything they didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Say your whole answer before you tap Check.</b></p></div>';return '<div class="judge"><p class="lab">Partner '+x+', listen for</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol><p><b>Give your verdict before anyone taps Check.</b></p></div>';}
 function ask(){
   var c=deck[i],p=who();
-  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Partner '+p[0]+' answers, Partner '+p[1]+' judges</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
+  show('<p class="meta">'+(i+1)+' of '+deck.length+(solo?'':' · Partner '+p[0]+' answers, Partner '+p[1]+' judges')+'</p><div class="card ask"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p></div>'+judge(p[1]),"Check",check);
 }
 function check(){
   var c=deck[i],last=i===deck.length-1;
-  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Now compare</p><div class="card answer"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p><p class="lab">One good answer</p><p>'+c.a+'</p><p class="lab">Leave out</p><p>'+c.out+'</p></div>',last?"Finish":"Next: swap roles",function(){if(last){end();}else{i++;ask();}});
+  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Compare</p><div class="card answer"><p class="q">'+c.q+'</p><p class="de" lang="de">'+c.de+'</p><p class="lab">One good answer</p><p>'+c.a+'</p><p class="lab">Leave out</p><p>'+c.out+'</p></div>',last?"Finish":(solo?"Next":"Next: swap roles"),function(){if(last){end();}else{i++;ask();}});
 }
 function end(){
-  show('<div class="card"><p class="q">Last question</p><p>What was the hardest thing to leave out, and why?</p></div>',"Play again",start);
+  show('<div class="card"><p class="q">Last question</p><p>What was the hardest thing to leave out, and why?</p></div>',"Play again",home);
 }
-show('<div class="card"><ol><li>Answer the question.</li><li>Use your own words. Don\'t translate word for word.</li><li>Don\'t add your opinion.</li></ol><p>Say your answer aloud, in English. Your partner judges it before you tap Check.</p></div>',"Start",start);
+function home(){
+  show('<div class="card"><ol><li>Answer the question.</li><li>Use your own words. Don\'t translate word for word.</li><li>Don\'t add your opinion.</li></ol><p>Say your answer in English before you tap Check.</p></div>',"With a partner",function(){solo=false;start();});
+  var b=document.createElement("button");b.type="button";b.textContent="On my own";b.style.marginTop="12px";
+  b.onclick=function(){solo=true;start();};stage.appendChild(b);
+}
+home();
 </script>
 </body>
 </html>
