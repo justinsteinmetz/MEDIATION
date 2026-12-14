@@ -58,11 +58,42 @@ button{padding:13px}
 .long+.judge{font-size:16px;padding:8px 14px}
 .long+.judge ol{display:flex;flex-wrap:wrap;column-gap:36px}
 .long+.judge p{margin:0}
+
+/* look */
+:root{--ink:#17203d;--navy:#1f3a8a;--coral:#ef5b45;--paper:#fffaf1;--sky:#e6eeff;--blush:#ffe6e0}
+body{background:linear-gradient(160deg,#2a4bb0,#14214f) fixed;min-height:100vh;padding:12px}
+main{position:relative;background:var(--paper);border:0;border-radius:22px;box-shadow:0 14px 40px rgba(5,10,35,.45);padding:14px 22px 16px}
+h1{font-size:28px;display:inline-block;background:linear-gradient(transparent 62%,#ffc9bd 62%);padding:0 6px;margin:0}
+h1:after{display:none}
+#bar{position:absolute;right:24px;top:27px;width:220px;height:10px;border-radius:9px;background:#e8e2d6;overflow:hidden;visibility:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--coral);border-radius:9px}
+.meta{display:table;justify-self:start;background:var(--navy);color:#fff;border-radius:99px;padding:3px 14px;font-size:15px}
+.card.ask>.q,.card.answer>.q{position:relative;justify-self:start;background:var(--blush);border-radius:18px;padding:10px 18px;margin-bottom:18px}
+.card.ask>.q:after,.card.answer>.q:after{content:"";position:absolute;left:28px;bottom:-9px;border:10px solid transparent;border-top-color:var(--blush);border-bottom:0}
+.de{background:var(--sky);border:0;border-radius:16px;box-shadow:inset 6px 0 0 var(--navy)}
+.card.answer>.lab{font-size:13px;letter-spacing:.09em;text-transform:uppercase}
+.card.answer>p:nth-child(4){background:#fff;border:2px solid var(--navy);border-radius:18px 18px 4px 18px;padding:12px 16px}
+.card.answer>p:nth-child(6){border:2px dashed #b9b1a2;border-radius:12px;padding:8px 14px;color:#5d5a55}
+.judge{background:#fff;border-radius:16px}
+.card.pass{background:var(--navy);color:#fff;border-radius:18px;padding:22px 26px}
+.card.pass .q{color:#ffc9bd}
+.card.pass li::marker{color:#ffc9bd}
+#home{display:grid;gap:16px;margin-top:16px}
+#home .card{background:#fff;border:2px solid #e8e2d6;border-top:10px solid var(--navy);border-radius:18px;padding:16px 20px 20px;margin:0}
+#home .card:nth-child(2){border-top-color:var(--coral)}
+.word{background:var(--sky);border-radius:16px;padding:14px 18px}
+button{border-radius:99px;background:var(--coral);color:#17203d;box-shadow:0 4px 0 #b93420}
+button:active{background:#ff7d69;transform:translateY(3px);box-shadow:0 1px 0 #b93420}
+button:focus-visible{outline-color:var(--navy)}
+@media(orientation:landscape){#stage>#home{grid-template-columns:1fr 1fr}}
+.long .q{margin-bottom:14px}
+#home .card{display:flex;flex-direction:column}#home .card .q+p{flex:1}
 </style>
 </head>
 <body>
 <main>
 <h1>Pick what matters</h1>
+<div id="bar" aria-hidden="true"><i></i></div>
 <div id="stage" aria-live="polite"></div>
 </main>
 <script>
@@ -137,7 +168,12 @@ var deck=[],i=0,stage=document.getElementById("stage");
 function show(html,label,then){
   stage.innerHTML=html+'<button type="button">'+label+'</button>';
   stage.querySelector("button").onclick=then;
+  bar((i+1)/deck.length);
   window.scrollTo(0,0);
+}
+function bar(p){
+  var b=document.getElementById("bar");
+  b.style.visibility=p?"visible":"hidden";b.firstChild.style.width=(p*100)+"%";
 }
 function shuffle(a){
   for(var n=a.length-1;n>0;n--){var j=Math.floor(Math.random()*(n+1)),t=a[n];a[n]=a[j];a[j]=t;}
@@ -154,7 +190,7 @@ function judge(){if(solo)return '<div class="judge"><p class="lab">Check yoursel
 function ask(){
   if(solo)return askcard();
   var p=who();
-  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Partner '+p[0]+' answers, Partner '+p[1]+' listens</p><div class="card"><p class="q">Partner '+p[1]+': read this, then look away.</p><p>Listen to the question and the answer, then give your verdict:</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol></div>',"Partner "+p[0]+": show the card",askcard);
+  show('<p class="meta">'+(i+1)+' of '+deck.length+' · Partner '+p[0]+' answers, Partner '+p[1]+' listens</p><div class="card pass"><p class="q">Partner '+p[1]+': read this, then look away.</p><p>Listen to the question and the answer, then give your verdict:</p><ol><li>Did you get your answer?</li><li>Anything you didn\'t need?</li><li>Did it sound like English, or like translated German?</li></ol></div>',"Partner "+p[0]+": show the card",askcard);
 }
 function askcard(){
   var c=deck[i];
@@ -173,7 +209,7 @@ function meta(t){return '<p class="meta">'+(i+1)+' of '+deck.length+(t?' · '+t:
 function xask(){
   if(solo)return xword();
   var p=who();
-  show(meta('Partner '+p[0]+' explains, Partner '+p[1]+' guesses')+'<div class="card"><p class="q">Partner '+p[1]+', look away from the screen.</p><p>Guess the German word from your partner\'s English.</p></div>',"Show the word",xword);
+  show(meta('Partner '+p[0]+' explains, Partner '+p[1]+' guesses')+'<div class="card pass"><p class="q">Partner '+p[1]+', look away from the screen.</p><p>Guess the German word from your partner\'s English.</p></div>',"Show the word",xword);
 }
 function xword(){
   var c=deck[i];
@@ -184,7 +220,7 @@ function xcheck(){
   show(meta('Compare')+'<div class="card"><p class="word" lang="de">'+c.de+'</p><p class="lab">One way to say it</p><p>'+c.m+'</p><p class="lab">In a mediation text</p><p>'+c.how+'</p></div>',last?"Finish":(solo?"Next":"Next: swap roles"),function(){if(last){end();}else{i++;xask();}});
 }
 function home(){
-  stage.innerHTML='';
+  stage.innerHTML='<div id="home"></div>';bar(0);
   [["Select","Answer a question from a German text.",false],["Explain","Vocabulary practice for mediation: make a German word clear without the banned words.",true]].forEach(function(d){
     var box=document.createElement("div");box.className="card";
     box.innerHTML='<p class="q">'+d[0]+'</p><p>'+d[1]+'</p>';
@@ -193,7 +229,7 @@ function home(){
       b.setAttribute("aria-label",d[0]+": "+m[0]);
       b.onclick=function(){explain=d[2];solo=m[1];start();};box.appendChild(b);
     });
-    stage.appendChild(box);
+    document.getElementById("home").appendChild(box);
   });
   window.scrollTo(0,0);
 }
